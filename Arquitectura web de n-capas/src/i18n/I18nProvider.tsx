@@ -82,6 +82,13 @@ const messages = {
     snow: 'Nieve',
     storm: 'Tormenta',
     unknownWeather: 'Condición variable',
+    realtimeTitle: 'Catálogo en tiempo real',
+    realtimeConnected: 'WebSocket conectado y escuchando cambios',
+    realtimeConnecting: 'Conectando con el servidor WebSocket...',
+    realtimeDisconnected: 'WebSocket desconectado',
+    clientsConnected: 'clientes conectados',
+    remoteCreated: 'Nuevo producto recibido',
+    remoteDeleted: 'Producto eliminado en otra ventana',
   },
   en: {
     appTitle: 'N-Layer Store',
@@ -160,6 +167,13 @@ const messages = {
     snow: 'Snow',
     storm: 'Thunderstorm',
     unknownWeather: 'Variable conditions',
+    realtimeTitle: 'Real-time catalog',
+    realtimeConnected: 'WebSocket connected and listening for changes',
+    realtimeConnecting: 'Connecting to the WebSocket server...',
+    realtimeDisconnected: 'WebSocket disconnected',
+    clientsConnected: 'clients connected',
+    remoteCreated: 'New product received',
+    remoteDeleted: 'Product deleted in another window',
   },
 } as const
 

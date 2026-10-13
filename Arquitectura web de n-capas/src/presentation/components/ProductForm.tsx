@@ -21,7 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useCategoryLabel, useI18n } from '@/i18n/I18nProvider'
 
 interface ProductFormProps {
-  onCreated: () => void
+  onCreated: (productName: string) => void
 }
 
 const CATEGORIES = ['Electrónica', 'Ropa', 'Hogar', 'Libros', 'Juguetes', 'General']
@@ -107,7 +107,7 @@ export function ProductForm({ onCreated }: ProductFormProps) {
       setCategory('General')
       setTouched(untouchedFields)
       toast.success(t('created'))
-      onCreated()
+      onCreated(name.trim())
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('createError'))
     } finally {

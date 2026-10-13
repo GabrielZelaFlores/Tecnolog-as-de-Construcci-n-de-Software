@@ -18,6 +18,8 @@ import { toast } from 'sonner'
 import { I18nProvider, useI18n } from '@/i18n/I18nProvider'
 import { LanguageSelector } from '@/presentation/components/LanguageSelector'
 import { ExternalWeather } from '@/presentation/components/ExternalWeather'
+import { RealtimeStatus } from '@/presentation/components/RealtimeStatus'
+import { useCatalogSocket } from '@/hooks/useCatalogSocket'
 
 export default function Home() {
   return (
@@ -46,18 +48,29 @@ function StorePage() {
     }
   }, [t])
 
+  const handleRemoteChange = useCallback(({ action, productName }: { action: 'created' | 'deleted'; productName: string }) => {
+    loadProducts()
+    toast.info(action === 'created'
+      ? `${t('remoteCreated')}: ${productName}`
+      : `${t('remoteDeleted')}: ${productName}`)
+  }, [loadProducts, t])
+
+  const { status, connectedClients, lastEvent, notifyCatalogChanged } = useCatalogSocket(handleRemoteChange)
+
   useEffect(() => {
     const initialLoad = window.setTimeout(loadProducts, 0)
     return () => window.clearTimeout(initialLoad)
   }, [loadProducts])
 
   async function handleDelete(id: string) {
+    const productName = products.find((product) => product.id === id)?.name ?? t('productSingular')
     setDeletingId(id)
     try {
       const res = await fetch(`/api/products/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error('Error al eliminar')
       toast.success(t('deleteSuccess'))
       setProducts((prev) => prev.filter((p) => p.id !== id))
+      notifyCatalogChanged('deleted', productName)
     } catch {
       toast.error(t('deleteError'))
     } finally {
@@ -93,11 +106,19 @@ function StorePage() {
 
       {/* Main */}
       <main className="container mx-auto px-4 py-8 flex-1">
+        <RealtimeStatus
+          status={status}
+          connectedClients={connectedClients}
+          lastEvent={lastEvent}
+        />
         <ExternalWeather />
         <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
           {/* Sidebar: formulario */}
           <aside className="lg:sticky lg:top-8 self-start">
-            <ProductForm onCreated={loadProducts} />
+            <ProductForm onCreated={(productName) => {
+              loadProducts()
+              notifyCatalogChanged('created', productName)
+            }} />
           </aside>
 
           {/* Contenido: lista de productos */}
