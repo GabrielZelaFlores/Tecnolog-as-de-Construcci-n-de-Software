@@ -1,5 +1,8 @@
 'use client'
 
+// GUIA DE EXPOSICION: cliente de WEB SOCKETS.
+// Conecta el navegador, recibe cambios remotos y notifica cambios locales.
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type CatalogAction = 'created' | 'deleted'

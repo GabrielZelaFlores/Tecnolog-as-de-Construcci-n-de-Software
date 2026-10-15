@@ -1,5 +1,7 @@
 'use client'
 
+// Muestra la conexion, los clientes activos y el ultimo cambio recibido.
+
 import { Radio, Users } from 'lucide-react'
 import type { SocketStatus } from '@/hooks/useCatalogSocket'
 import { useI18n } from '@/i18n/I18nProvider'

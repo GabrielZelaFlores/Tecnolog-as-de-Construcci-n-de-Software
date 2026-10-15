@@ -1,5 +1,8 @@
 'use client'
 
+// GUIA DE EXPOSICION: selector de INTERNACIONALIZACION.
+// Permite cambiar el idioma global entre espanol e ingles.
+
 import { Languages } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import {

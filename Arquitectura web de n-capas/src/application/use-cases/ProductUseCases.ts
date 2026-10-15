@@ -6,6 +6,8 @@
 // reglas de negocio antes de devolver datos a la presentación.
 // ===================================================================
 
+// GUIA DE EXPOSICION: validacion BACKEND.
+// Los casos de uso revisan las reglas de negocio antes de guardar o actualizar.
 import { Product } from '@/domain/entities/Product'
 import { IProductRepository } from '@/domain/repositories/IProductRepository'
 

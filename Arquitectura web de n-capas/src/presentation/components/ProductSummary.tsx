@@ -1,3 +1,5 @@
+// GUIA DE EXPOSICION: componente STATELESS.
+// Recibe por props los totales y solamente presenta el resumen del catalogo.
 import { Card, CardContent } from '@/components/ui/card'
 import { useI18n } from '@/i18n/I18nProvider'
 

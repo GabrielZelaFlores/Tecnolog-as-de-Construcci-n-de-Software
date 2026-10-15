@@ -1,5 +1,8 @@
 'use client'
 
+// GUIA DE EXPOSICION: componente STATEFUL.
+// Guarda la busqueda y el filtro de disponibilidad para organizar el catalogo.
+
 import { useMemo, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'

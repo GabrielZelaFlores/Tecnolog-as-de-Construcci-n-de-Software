@@ -1,3 +1,5 @@
+// GUIA DE EXPOSICION: componente STATELESS.
+// Recibe un producto por props y muestra sus datos sin guardar estado propio.
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'

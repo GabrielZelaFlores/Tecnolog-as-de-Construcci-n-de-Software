@@ -1,3 +1,5 @@
+// GUIA DE EXPOSICION: servidor de WEB SOCKETS.
+// Mantiene clientes conectados y distribuye cambios del catalogo en tiempo real.
 import { createServer } from 'node:http'
 import next from 'next'
 import { WebSocket, WebSocketServer } from 'ws'

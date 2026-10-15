@@ -8,6 +8,8 @@
 // NO contiene lógica de negocio (eso vive en la capa de aplicación).
 // ===================================================================
 
+// GUIA DE EXPOSICION: entrada del BACKEND.
+// La API recibe el formulario y delega la validacion al caso de uso.
 import { NextRequest, NextResponse } from 'next/server'
 import { useCases } from '@/application/use-cases'
 import { toDTO } from '@/application/dto/ProductDTO'

@@ -1,5 +1,8 @@
 'use client'
 
+// GUIA DE EXPOSICION: componente STATEFUL y validacion FRONTEND.
+// Guarda los campos en estados y usa expresiones regulares antes de enviarlos.
+
 // CAPA 4: formulario de presentación con validación regex en el cliente.
 // La API sigue siendo el único punto de comunicación con la lógica de negocio.
 

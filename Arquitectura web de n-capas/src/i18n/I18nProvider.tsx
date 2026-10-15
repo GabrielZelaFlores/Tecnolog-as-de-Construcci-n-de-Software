@@ -1,5 +1,8 @@
 'use client'
 
+// GUIA DE EXPOSICION: INTERNACIONALIZACION.
+// Centraliza los textos en espanol e ingles y comparte el idioma seleccionado.
+
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
 export type Language = 'es' | 'en'
