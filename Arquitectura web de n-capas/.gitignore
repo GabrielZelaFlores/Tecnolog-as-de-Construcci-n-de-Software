@@ -44,6 +44,7 @@ dev.out.log
 
 # environment
 .env*
+!.env.example
 
 # editor / local tooling
 .vscode/

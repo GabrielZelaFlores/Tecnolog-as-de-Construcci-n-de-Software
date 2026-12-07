@@ -80,6 +80,41 @@ La capa de **Presentación** solo llama a los casos de uso (o vía HTTP desde el
 
 ##  Cómo ejecutar
 
+### Autenticación JWT (avance)
+
+La API de productos exige `Authorization: Bearer <token>` en todas las operaciones.
+El token HS256 vence en una hora. La cuenta de demostración se configura localmente;
+su contraseña se guarda como hash scrypt y la clave JWT no se sube a Git.
+
+```bash
+npm ci
+npm run auth:setup   # muestra el correo y una contraseña temporal; crea .env
+npm run db:push
+npm run dev
+```
+
+Si ya existe `.env`, configura `DATABASE_URL`, `AUTH_EMAIL`,
+`AUTH_PASSWORD_HASH` y `JWT_SECRET` según `.env.example` sin sobrescribirlo.
+En el navegador, ingresa con la cuenta mostrada por `auth:setup`. El token se
+mantiene en `sessionStorage` hasta cerrar la pestaña o pulsar **Salir**.
+
+Prueba manual de la API (PowerShell):
+
+```powershell
+$login = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/login `
+  -ContentType 'application/json' `
+  -Body '{"email":"admin@tienda.local","password":"CONTRASEÑA_MOSTRADA"}'
+Invoke-RestMethod -Uri http://localhost:3000/api/products `
+  -Headers @{ Authorization = "Bearer $($login.accessToken)" }
+```
+
+Con el servidor en ejecución también puedes verificar login, rechazo de tokens
+y CRUD con `npm run auth:verify -- CONTRASEÑA_MOSTRADA`.
+
+`POST /api/auth/login` devuelve `accessToken`, `tokenType: "Bearer"` y
+`expiresIn: 3600`. Credenciales incorrectas o un token ausente, alterado o vencido
+reciben HTTP 401. Las llamadas a productos sin cabecera de autorización reciben 401.
+
 ### 1) Requisitos previos
 
 - Node.js 20+ (o Bun)
@@ -112,23 +147,25 @@ Abrir en el navegador: **http://localhost:3000**
 
 ```bash
 # Listar
-curl http://localhost:3000/api/products
+curl http://localhost:3000/api/products -H "Authorization: Bearer <token>"
 
 # Crear
 curl -X POST http://localhost:3000/api/products \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"name":"Mouse Logitech","description":"G502 Hero","price":120.0,"stock":10,"category":"Electrónica"}'
 
 # Obtener uno (reemplazar <id>)
-curl http://localhost:3000/api/products/<id>
+curl http://localhost:3000/api/products/<id> -H "Authorization: Bearer <token>"
 
 # Actualizar
 curl -X PUT http://localhost:3000/api/products/<id> \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"price":99.90}'
 
 # Eliminar
-curl -X DELETE http://localhost:3000/api/products/<id>
+curl -X DELETE http://localhost:3000/api/products/<id> -H "Authorization: Bearer <token>"
 ```
 
 ---

@@ -10,6 +10,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { ProductForm } from '@/presentation/components/ProductForm'
+import { LoginForm } from '@/presentation/components/LoginForm'
 import type { ProductItem } from '@/presentation/components/ProductList'
 import { ProductCatalog } from '@/presentation/components/ProductCatalog'
 import { Button } from '@/components/ui/button'
@@ -20,11 +21,38 @@ export default function Home() {
   const [products, setProducts] = useState<ProductItem[]>([])
   const [loading, setLoading] = useState(true)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+  const [authReady, setAuthReady] = useState(false)
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      setToken(sessionStorage.getItem('accessToken'))
+      setAuthReady(true)
+    })
+  }, [])
+
+  function logout() {
+    sessionStorage.removeItem('accessToken')
+    setToken(null)
+    setProducts([])
+  }
+
+  function login(accessToken: string) {
+    sessionStorage.setItem('accessToken', accessToken)
+    setToken(accessToken)
+  }
 
   const loadProducts = useCallback(async () => {
+    if (!token) return
     setLoading(true)
     try {
-      const res = await fetch('/api/products')
+      const res = await fetch('/api/products', { headers: { Authorization: `Bearer ${token}` } })
+      if (res.status === 401) {
+        sessionStorage.removeItem('accessToken')
+        setToken(null)
+        return
+      }
+      if (!res.ok) throw new Error('Error al cargar productos')
       const json = await res.json()
       setProducts(json.data ?? [])
     } catch {
@@ -32,16 +60,23 @@ export default function Home() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [token])
 
   useEffect(() => {
-    loadProducts()
+    queueMicrotask(() => { void loadProducts() })
   }, [loadProducts])
 
   async function handleDelete(id: string) {
     setDeletingId(id)
     try {
-      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' })
+      const res = await fetch(`/api/products/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (res.status === 401) {
+        logout()
+        return
+      }
       if (!res.ok) throw new Error('Error al eliminar')
       toast.success('Producto eliminado')
       setProducts((prev) => prev.filter((p) => p.id !== id))
@@ -68,19 +103,23 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={loadProducts} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-            Recargar
-          </Button>
+          {token && <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={loadProducts} disabled={loading}>
+              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+              Recargar
+            </Button>
+            <Button variant="outline" size="sm" onClick={logout}>Salir</Button>
+          </div>}
         </div>
       </header>
 
       {/* Main */}
       <main className="container mx-auto px-4 py-8 flex-1">
+        {!authReady ? null : !token ? <LoginForm onLogin={login} /> :
         <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
           {/* Sidebar: formulario */}
           <aside className="lg:sticky lg:top-8 self-start">
-            <ProductForm onCreated={loadProducts} />
+            <ProductForm onCreated={loadProducts} token={token} />
           </aside>
 
           {/* Contenido: lista de productos */}
@@ -111,6 +150,7 @@ export default function Home() {
             )}
           </section>
         </div>
+        }
       </main>
 
       {/* Footer */}

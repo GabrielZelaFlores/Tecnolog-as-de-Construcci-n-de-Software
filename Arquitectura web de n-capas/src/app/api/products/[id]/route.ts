@@ -7,12 +7,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { useCases } from '@/application/use-cases'
 import { toDTO } from '@/application/dto/ProductDTO'
+import { requireBearerToken } from '@/lib/auth'
 
 // GET /api/products/:id
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const unauthorized = await requireBearerToken(req)
+  if (unauthorized) return unauthorized
   try {
     const { id } = await params
     const product = await useCases.getProductById.execute(id)
@@ -30,6 +33,8 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const unauthorized = await requireBearerToken(req)
+  if (unauthorized) return unauthorized
   try {
     const { id } = await params
     const body = await req.json()
@@ -51,9 +56,11 @@ export async function PUT(
 
 // DELETE /api/products/:id
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const unauthorized = await requireBearerToken(req)
+  if (unauthorized) return unauthorized
   try {
     const { id } = await params
     const ok = await useCases.deleteProduct.execute(id)

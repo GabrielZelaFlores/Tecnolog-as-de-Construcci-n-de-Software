@@ -23,11 +23,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface ProductFormProps {
   onCreated: () => void
+  token: string
 }
 
 const CATEGORIES = ['Electrónica', 'Ropa', 'Hogar', 'Libros', 'Juguetes', 'General']
 
-export function ProductForm({ onCreated }: ProductFormProps) {
+export function ProductForm({ onCreated, token }: ProductFormProps) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [price, setPrice] = useState('')
@@ -43,7 +44,7 @@ export function ProductForm({ onCreated }: ProductFormProps) {
     try {
       const res = await fetch('/api/products', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           name,
           description: description || undefined,

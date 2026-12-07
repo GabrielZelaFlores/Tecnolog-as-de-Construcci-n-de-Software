@@ -11,10 +11,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { useCases } from '@/application/use-cases'
 import { toDTO } from '@/application/dto/ProductDTO'
+import { requireBearerToken } from '@/lib/auth'
 
 // GET /api/products            -> listar todos
 // GET /api/products?category=X -> filtrar por categoría
 export async function GET(req: NextRequest) {
+  const unauthorized = await requireBearerToken(req)
+  if (unauthorized) return unauthorized
   try {
     const { searchParams } = new URL(req.url)
     const products = await useCases.getAllProducts.execute()
@@ -26,6 +29,8 @@ export async function GET(req: NextRequest) {
 
 // POST /api/products -> crear un producto
 export async function POST(req: NextRequest) {
+  const unauthorized = await requireBearerToken(req)
+  if (unauthorized) return unauthorized
   try {
     const body = await req.json()
     const created = await useCases.createProduct.execute({
