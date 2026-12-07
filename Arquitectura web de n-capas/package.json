@@ -3,6 +3,7 @@
   "version": "0.2.1",
   "private": true,
   "scripts": {
+    "setup": "node scripts/setup-local.mjs",
     "dev": "node server.mjs",
     "build": "next build",
     "start": "node server.mjs --production",

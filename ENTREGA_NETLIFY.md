@@ -62,9 +62,8 @@ Evita mostrar contraseñas, tokens, correos privados o claves en las capturas.
 
 ```powershell
 cd "Arquitectura web de n-capas"
-npm install
-npm run db:push
-npm run dev
+npm.cmd run setup
+npm.cmd run dev
 ```
 
-Abre <http://localhost:3000>.
+Anota la contraseña temporal que muestra `setup` y abre <http://localhost:3000>.

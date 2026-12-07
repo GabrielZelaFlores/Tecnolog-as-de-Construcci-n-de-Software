@@ -91,7 +91,18 @@ La capa de **Presentación** solo llama a los casos de uso (o vía HTTP desde el
 
 ---
 
-##  Cómo ejecutar
+## Instalar y ejecutar en otra PC (Windows)
+
+1. Instala **Node.js 20.9 o superior**. Comprueba en PowerShell: `node --version` y `npm.cmd --version`. SQLite y Prisma no requieren una instalación separada.
+2. Descarga el repositorio desde GitHub con **Code → Download ZIP**, descomprímelo y abre una terminal dentro de la carpeta **`Arquitectura web de n-capas`**. Si tienes Git, también puedes usar `git clone https://github.com/GabrielZelaFlores/Tecnolog-as-de-Construcci-n-de-Software.git`.
+3. Ejecuta **`npm.cmd run setup`**. Este comando instala las dependencias, crea una cuenta local con JWT y prepara la base de datos. La primera instalación puede tardar varios minutos y necesita Internet.
+4. **Anota el correo y la contraseña temporal** que aparecen al terminar. Después ejecuta **`npm.cmd run dev`** y abre **http://localhost:3000**. Deja la terminal abierta mientras usas la aplicación; detén el servidor con `Ctrl+C`.
+
+Usamos `npm.cmd` en Windows para que PowerShell no bloquee el comando por su política de ejecución de scripts. Si ya existe `.env`, `setup` lo conserva y debes ingresar con las credenciales que configuraste antes. La base de datos y `.env` quedan fuera de Git; una descarga nueva crea su propia cuenta y base local.
+
+En macOS o Linux los comandos equivalentes son `npm run setup` y `npm run dev`.
+
+### Autenticación JWT y API REST
 
 ### Autenticación JWT (avance)
 
@@ -99,16 +110,7 @@ La API de productos exige `Authorization: Bearer <token>` en todas las operacion
 El token HS256 vence en una hora. La cuenta de demostración se configura localmente;
 su contraseña se guarda como hash scrypt y la clave JWT no se sube a Git.
 
-```bash
-npm ci
-npm run auth:setup   # muestra el correo y una contraseña temporal; crea .env
-npm run db:push
-npm run dev
-```
-
-Si ya existe `.env`, configura `DATABASE_URL`, `AUTH_EMAIL`,
-`AUTH_PASSWORD_HASH` y `JWT_SECRET` según `.env.example` sin sobrescribirlo.
-En el navegador, ingresa con la cuenta mostrada por `auth:setup`. El token se
+En el navegador, ingresa con la cuenta mostrada por `setup`. El token se
 mantiene en `sessionStorage` hasta cerrar la pestaña o pulsar **Salir**.
 
 Prueba manual de la API (PowerShell):
@@ -128,35 +130,7 @@ y CRUD con `npm run auth:verify -- CONTRASEÑA_MOSTRADA`.
 `expiresIn: 3600`. Credenciales incorrectas o un token ausente, alterado o vencido
 reciben HTTP 401. Las llamadas a productos sin cabecera de autorización reciben 401.
 
-### 1) Requisitos previos
-
-- Node.js 20+ (o Bun)
-- SQLite (ya viene embebido, no requiere instalación)
-
-### 2) Instalar dependencias
-
-```bash
-cd /home/z/my-project
-bun install        # o: npm install
-```
-
-### 3) Crear/sincronizar la base de datos
-
-```bash
-bun run db:push    # crea el archivo db/custom.db y aplica el schema
-```
-
-### 4) Levantar el servidor de desarrollo
-
-```bash
-bun run dev        # o: npm run dev
-```
-
-Abrir en el navegador: **http://localhost:3000**
-
-> En este sandbox, la URL pública se muestra en el panel "Preview" a la derecha.
-
-### 5) Probar la API REST directamente
+### Probar la API REST directamente
 
 ```bash
 # Listar
