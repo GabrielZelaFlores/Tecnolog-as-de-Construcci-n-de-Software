@@ -16,8 +16,22 @@ import { ProductCatalog } from '@/presentation/components/ProductCatalog'
 import { Button } from '@/components/ui/button'
 import { Layers, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
+import { I18nProvider, useI18n } from '@/i18n/I18nProvider'
+import { LanguageSelector } from '@/presentation/components/LanguageSelector'
+import { ExternalWeather } from '@/presentation/components/ExternalWeather'
+import { RealtimeStatus } from '@/presentation/components/RealtimeStatus'
+import { useCatalogSocket } from '@/hooks/useCatalogSocket'
 
 export default function Home() {
+  return (
+    <I18nProvider>
+      <StorePage />
+    </I18nProvider>
+  )
+}
+
+function StorePage() {
+  const { t } = useI18n()
   const [products, setProducts] = useState<ProductItem[]>([])
   const [loading, setLoading] = useState(true)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -56,17 +70,29 @@ export default function Home() {
       const json = await res.json()
       setProducts(json.data ?? [])
     } catch {
-      toast.error('No se pudieron cargar los productos')
+      toast.error(t('loadError'))
     } finally {
       setLoading(false)
     }
-  }, [token])
+  }, [token, t])
+
+  const handleRemoteChange = useCallback(({ action, productName }: { action: 'created' | 'deleted'; productName: string }) => {
+    void loadProducts()
+    toast.info(action === 'created'
+      ? `${t('remoteCreated')}: ${productName}`
+      : `${t('remoteDeleted')}: ${productName}`)
+  }, [loadProducts, t])
+
+  const { status, connectedClients, lastEvent, notifyCatalogChanged } = useCatalogSocket(handleRemoteChange)
 
   useEffect(() => {
-    queueMicrotask(() => { void loadProducts() })
-  }, [loadProducts])
+    if (!token) return
+    const initialLoad = window.setTimeout(() => { void loadProducts() }, 0)
+    return () => window.clearTimeout(initialLoad)
+  }, [loadProducts, token])
 
   async function handleDelete(id: string) {
+    const productName = products.find((product) => product.id === id)?.name ?? t('productSingular')
     setDeletingId(id)
     try {
       const res = await fetch(`/api/products/${id}`, {
@@ -78,10 +104,11 @@ export default function Home() {
         return
       }
       if (!res.ok) throw new Error('Error al eliminar')
-      toast.success('Producto eliminado')
+      toast.success(t('deleteSuccess'))
       setProducts((prev) => prev.filter((p) => p.id !== id))
+      notifyCatalogChanged('deleted', productName)
     } catch {
-      toast.error('No se pudo eliminar el producto')
+      toast.error(t('deleteError'))
     } finally {
       setDeletingId(null)
     }
@@ -91,43 +118,53 @@ export default function Home() {
     <div className="min-h-screen flex flex-col bg-muted/30">
       {/* Header */}
       <header className="border-b bg-background">
-        <div className="container mx-auto px-4 py-5 flex items-center justify-between">
+        <div className="container mx-auto px-4 py-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-foreground text-background flex items-center justify-center">
               <Layers className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight">Tienda N-Capas</h1>
+              <h1 className="text-xl font-bold tracking-tight">{t('appTitle')}</h1>
               <p className="text-xs text-muted-foreground">
-                Demo de arquitectura Layered (Domain · Infrastructure · Application · Presentation)
+                {t('appSubtitle')}
               </p>
             </div>
           </div>
-          {token && <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={loadProducts} disabled={loading}>
+          <div className="flex items-center gap-2 self-end sm:self-auto">
+            <LanguageSelector />
+            {token && <Button variant="outline" size="sm" onClick={loadProducts} disabled={loading}>
               <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-              Recargar
-            </Button>
-            <Button variant="outline" size="sm" onClick={logout}>Salir</Button>
-          </div>}
+              {t('reload')}
+            </Button>}
+            {token && <Button variant="outline" size="sm" onClick={logout}>Salir</Button>}
+          </div>
         </div>
       </header>
 
       {/* Main */}
       <main className="container mx-auto px-4 py-8 flex-1">
-        {!authReady ? null : !token ? <LoginForm onLogin={login} /> :
+        {!authReady ? null : !token ? <LoginForm onLogin={login} /> : <>
+        <RealtimeStatus
+          status={status}
+          connectedClients={connectedClients}
+          lastEvent={lastEvent}
+        />
+        <ExternalWeather />
         <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
           {/* Sidebar: formulario */}
           <aside className="lg:sticky lg:top-8 self-start">
-            <ProductForm onCreated={loadProducts} token={token} />
+            <ProductForm token={token} onCreated={(productName) => {
+              void loadProducts()
+              notifyCatalogChanged('created', productName)
+            }} />
           </aside>
 
           {/* Contenido: lista de productos */}
           <section>
             <div className="flex items-baseline justify-between mb-4">
-              <h2 className="text-2xl font-bold">Catálogo de productos</h2>
+              <h2 className="text-2xl font-bold">{t('catalogTitle')}</h2>
               <span className="text-sm text-muted-foreground">
-                {products.length} producto{products.length === 1 ? '' : 's'}
+                {products.length} {products.length === 1 ? t('productSingular') : t('productPlural')}
               </span>
             </div>
 
@@ -150,13 +187,14 @@ export default function Home() {
             )}
           </section>
         </div>
+        </>
         }
       </main>
 
       {/* Footer */}
       <footer className="border-t bg-background mt-auto">
         <div className="container mx-auto px-4 py-4 text-center text-sm text-muted-foreground">
-          Ejemplo educativo · Arquitectura N-Capas con Next.js + Prisma · Principios SoC & SOLID
+          {t('footer')}
         </div>
       </footer>
     </div>

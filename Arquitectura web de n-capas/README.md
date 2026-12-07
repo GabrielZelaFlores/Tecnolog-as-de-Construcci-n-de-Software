@@ -8,6 +8,19 @@ Implementa un catálogo de productos de e-commerce con operaciones CRUD y aplica
 principios **SoC (Separation of Concerns)** y **SOLID** (especialmente *Dependency
 Inversion*).
 
+## Proyecto final
+
+La aplicación reúne las tecnologías solicitadas en una sola arquitectura n-capas:
+
+| Tecnología | Implementación |
+|---|---|
+| Servicios REST | `GET`, `POST`, `PUT` y `DELETE` en `/api/products`, más `POST /api/auth/login`. |
+| Web Workers | `public/catalog-worker.js` filtra productos y calcula disponibles en segundo plano; `ProductCatalog` comunica datos con `postMessage`. |
+| Llamadas asíncronas | La interfaz usa `fetch` y `async/await` para login y productos. La infraestructura usa operaciones asíncronas para persistir datos. |
+| JWT | El login emite un token HS256 de una hora. Todas las rutas de productos exigen `Authorization: Bearer <token>`. |
+
+Además conserva internacionalización, validación regex, consulta meteorológica externa y WebSockets del avance anterior. El servidor WebSocket se inicia con `npm run dev` o `npm start` en un entorno Node.js.
+
 ---
 
 ## Stack tecnológico
